@@ -81,6 +81,10 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
 
     let poliData = {};
     pasienList.forEach(row => {
+      const excludePoli = ['IGD', 'IGDK', 'UGD'];
+      if (excludePoli.includes(row.kd_poli)) {
+        return;
+      }
       let key = row.nm_poli + '-' + row.kd_dokter;
       if (!poliData[key]) {
         poliData[key] = { nm_poli: row.nm_poli, nm_dokter: row.nm_dokter, pasien: [] };

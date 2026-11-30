@@ -23,6 +23,7 @@ $sql_called = "SELECT a.no_rawat, r.no_reg, r.kd_dokter, r.kd_poli, ps.nm_pasien
                JOIN dokter d ON a.kd_dokter = d.kd_dokter
                JOIN penjab pj ON r.kd_pj = pj.kd_pj
                WHERE a.status = '1'
+                    AND r.kd_poli NOT IN ('IGD','IGDK','UGD')
                ORDER BY a.no_rawat DESC
                LIMIT 1";
 $res_called = bukaquery2($sql_called);
@@ -77,6 +78,7 @@ $sql_pasien = "SELECT r.no_rawat, r.no_rkm_medis, r.no_reg, r.jam_reg,
                LEFT JOIN antripoli a ON a.no_rawat = r.no_rawat
                WHERE r.tgl_registrasi = '$today'
                  AND r.stts = 'Belum'
+                 AND r.kd_poli NOT IN ('IGD','IGDK','UGD')
                ORDER BY r.jam_reg ASC";
 $res_pasien = bukaquery($sql_pasien);
 $pasienHariIni = [];
@@ -97,6 +99,7 @@ $sql_pasien_bypass = "SELECT a.no_rawat, r.no_reg,r.kd_poli, ps.nm_pasien, d.nm_
                       JOIN penjab pj ON r.kd_pj = pj.kd_pj
                       WHERE a.status IN ('2','3')
                         AND r.tgl_registrasi = '$today'
+                        AND r.kd_poli NOT IN ('IGD','IGDK','UGD')
                       ORDER BY r.jam_reg ASC";
 $res_pasien_bypass = bukaquery($sql_pasien_bypass);
 $pasienBypass = [];

@@ -105,7 +105,10 @@ setInterval(() => {
     .then(res => res.json())
     .then(data => {
       if (data.bypass) {
-        renderPasien(data.bypass);
+        const dataFilter = data.bypass.filter(p =>
+          !['IGD', 'IGDK', 'UGD'].includes(p.kd_poli)
+        );
+        renderPasien(dataFilter);
       }
     })
     .catch(err => console.error('Error get_last:', err));
