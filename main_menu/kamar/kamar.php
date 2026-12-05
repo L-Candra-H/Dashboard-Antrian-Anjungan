@@ -50,7 +50,7 @@ $count = mysqli_num_rows($result);
   <main class="dashboard">
     <h2>DASHBOARD KAMAR INAP</h2>
 
-    <div class="grid <?= ($count >= 10 ? 'scrollable' : '') ?>">
+    <div class="grid <?= ($count >= 2 ? 'scrollable' : '') ?>">
       <?php while($row = mysqli_fetch_assoc($result)): ?>
         <div class="card">
           <div class="header-box">
