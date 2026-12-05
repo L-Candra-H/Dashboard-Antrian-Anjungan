@@ -52,7 +52,7 @@ $count = mysqli_num_rows($result);
   <main class="dashboard">
     <h2>DASHBOARD JADWAL OPERASI</h2>
 
-    <div class="grid-container <?= ($count > 2 ? 'scrollable' : '') ?>">
+    <div class="grid-container <?= ($count >= 2 ? 'scrollable' : '') ?>">
       <?php while($row = mysqli_fetch_assoc($result)): ?>
         <div class="operasi-card">
           <h3><?= sensorNama($row['nm_pasien']) ?> (<?= $row['jk'] ?>)</h3>
