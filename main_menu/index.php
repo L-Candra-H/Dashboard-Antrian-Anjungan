@@ -99,10 +99,6 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
             <img src="assets/img/anjungan.png" alt="Anjungan">
             <span>Anjungan Mandiri</span>
           </a>
-          <a href="antrian/api_get_last_all.php" target="_blank">
-            <img src="assets/img/api_get.png" alt="Api Get Last">
-            <span>API Get Last</span>
-          </a>
           <a href="antrian/antrian_loket_panggil.php" target="_blank">
             <img src="assets/img/antrian_loket.png" alt="Antrian Loket Panggil">
             <span>Panggil Antri Loket</span>
@@ -114,6 +110,10 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
           <a href="antrian/antrian_poli_bypass.php" target="_blank">
             <img src="assets/img/antrian_poli_1.png" alt="Antrian Poli Bypass">
             <span>Panggil Ulang Poli</span>
+          </a>
+          <a href="antrian/api_get_last_all.php" target="_blank">
+            <img src="assets/img/api_get.png" alt="Api Get Last">
+            <span>API Get Last</span>
           </a>
         </div>
       </div>
