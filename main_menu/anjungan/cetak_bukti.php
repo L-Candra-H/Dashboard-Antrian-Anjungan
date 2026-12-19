@@ -42,7 +42,7 @@ $data = $conn->query($sql)->fetch_assoc();
   <title>Bukti Registrasi - <?= htmlspecialchars($data['nm_pasien'] ?? 'Pasien') ?></title>
   <link rel="stylesheet" href="anjungan.css">
 </head>
-<body class="cetak-body" onload="cetakDanKembali()">
+<body class="cetak-body">
   
   <!-- Header instansi -->
   <div class="cetak-header">
@@ -95,14 +95,28 @@ $data = $conn->query($sql)->fetch_assoc();
   </div>
 
   <script>
-    function cetakDanKembali() {
-      // beri jeda agar data sudah render sebelum print
-      setTimeout(function() {
-        window.print();
-        sessionStorage.clear();
-        window.location.href = 'anjungan.php';
-      }, 500);
-    }
+  (function () {
+      let sudahKembali = false;
+      // Kembali ke halaman utama
+      function kembaliKeAnjungan() {
+          if (sudahKembali) return;
+          sudahKembali = true;
+          // Bersihkan data sesi pasien
+          sessionStorage.clear();
+          // Kembali ke halaman awal
+          window.location.replace('anjungan.php');
+      }
+      // Setelah browser menyelesaikan tahap dialog/awal pencetakan
+      window.addEventListener('afterprint', function () {
+          kembaliKeAnjungan();
+      });
+      // Cetak otomatis setelah halaman selesai dimuat
+      window.addEventListener('load', function () {
+          setTimeout(function () {
+              window.print();
+          }, 500);
+      });
+  })();
   </script>
 </body>
 </html>

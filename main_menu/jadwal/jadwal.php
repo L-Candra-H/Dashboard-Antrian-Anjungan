@@ -70,23 +70,38 @@ $count = count($jadwal);
         <?php
           $namaDokter = $data['nm_dokter'];
           $photo      = $data['photo'];
-          $baseFolder = basename(dirname(dirname(__DIR__)));
-          $foto       = !empty($photo) ? "/{$baseFolder}/webapps/penggajian/{$photo}" : '';
+
+          // URL dasar lokasi foto
+          $baseFoto = "/webapps/penggajian/";
+          
+          // Susun URL foto
+          $foto = !empty($photo) ? $baseFoto . ltrim($photo, '/') : '';
         ?>
+
         <div class="card jadwal-card">
           <div class="card-body">
             <div class="foto-dokter">
               <?php if (!empty($foto)): ?>
-                <img src="<?= $foto ?>" alt="Foto <?= $namaDokter ?>">
+                <img src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8') ?>"
+                     alt="Foto <?= htmlspecialchars($namaDokter, ENT_QUOTES, 'UTF-8') ?>">
               <?php endif; ?>
             </div>
+
             <div class="info-dokter">
-              <h3><?= $namaDokter ?></h3>
-              <?php foreach($data['poli'] as $namaPoli => $jadwalPoli): ?>
-                <div class="kelas"><strong><?= $namaPoli ?></strong></div>
+              <h3><?= htmlspecialchars($namaDokter, ENT_QUOTES, 'UTF-8') ?></h3>
+
+              <?php foreach ($data['poli'] as $namaPoli => $jadwalPoli): ?>
+                <div class="kelas">
+                  <strong><?= htmlspecialchars($namaPoli, ENT_QUOTES, 'UTF-8') ?></strong>
+                </div>
+
                 <ul class="jadwal-list">
-                  <?php foreach($jadwalPoli as $j): ?>
-                    <li><?= $j['hari'] ?> : <?= $j['mulai'] ?> - <?= $j['selesai'] ?></li>
+                  <?php foreach ($jadwalPoli as $j): ?>
+                    <li>
+                      <?= htmlspecialchars($j['hari'], ENT_QUOTES, 'UTF-8') ?> :
+                      <?= htmlspecialchars($j['mulai'], ENT_QUOTES, 'UTF-8') ?> -
+                      <?= htmlspecialchars($j['selesai'], ENT_QUOTES, 'UTF-8') ?>
+                    </li>
                   <?php endforeach; ?>
                 </ul>
               <?php endforeach; ?>

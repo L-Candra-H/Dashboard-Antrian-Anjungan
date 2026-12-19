@@ -72,26 +72,52 @@ while ($r = mysqli_fetch_assoc($res_pas)) $pasiens[] = $r;
   <main class="dashboard dual-grid">
     <div class="panel">
       <h2><?= htmlspecialchars($doc['nm_dokter'] ?? '-') ?></h2>
+
       <div class="panel-content">
         <div class="foto">
-          <?php if (!empty(trim($doc['photo']))): ?>
-            <img src="<?= '/'.basename(dirname(dirname(__DIR__))).'/webapps/penggajian/'.trim($doc['photo']) ?>" alt="<?= htmlspecialchars($doc['nm_dokter']) ?>">
+          <?php
+            $photo = trim($doc['photo'] ?? '');
+            $baseFoto = '/webapps/penggajian/';
+
+            $foto = ($photo !== '' && $photo !== 'pages/pegawai/photo/')
+                ? $baseFoto . ltrim($photo, '/')
+                : '';
+          ?>
+
+          <?php if ($foto !== ''): ?>
+            <img src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8') ?>"
+                 alt="<?= htmlspecialchars($doc['nm_dokter'] ?? '-', ENT_QUOTES, 'UTF-8') ?>">
           <?php else: ?>
             <div class="placeholder">No Photo</div>
           <?php endif; ?>
         </div>
-        <h3>Jadwal Praktek (<?= $hari ?>)</h3>
+
+        <h3>Jadwal Praktek (<?= htmlspecialchars($hari) ?>)</h3>
+
         <div class="tbody-container <?= (count($jadwals) > 7 ? 'scrollable' : '') ?>">
           <table class="data-table">
             <thead>
-              <tr><th>Poli</th><th>Mulai</th><th>Selesai</th></tr>
+              <tr>
+                <th>Poli</th>
+                <th>Mulai</th>
+                <th>Selesai</th>
+              </tr>
             </thead>
+
             <tbody>
               <?php if (empty($jadwals)): ?>
-                <tr><td colspan="3">-</td></tr>
-              <?php else: foreach ($jadwals as $j): ?>
-                <tr><td><?= htmlspecialchars($j['nm_poli']) ?></td><td><?= $j['jam_mulai'] ?></td><td><?= $j['jam_selesai'] ?></td></tr>
-              <?php endforeach; endif; ?>
+                <tr>
+                  <td colspan="3">-</td>
+                </tr>
+              <?php else: ?>
+                <?php foreach ($jadwals as $j): ?>
+                  <tr>
+                    <td><?= htmlspecialchars($j['nm_poli']) ?></td>
+                    <td><?= htmlspecialchars($j['jam_mulai']) ?></td>
+                    <td><?= htmlspecialchars($j['jam_selesai']) ?></td>
+                  </tr>
+                <?php endforeach; ?>
+              <?php endif; ?>
             </tbody>
           </table>
         </div>

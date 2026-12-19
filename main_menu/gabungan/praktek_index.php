@@ -55,21 +55,37 @@ while ($r = mysqli_fetch_assoc($res)) $doctors[$r['kd_dokter']] = $r;
             <?php foreach ($doctors as $kd => $doc):
               $photoSrc = '';
               $photo = trim($doc['photo'] ?? '');
+
+              // URL dasar lokasi foto
+              $baseFoto = '/webapps/penggajian/';
+
+              // Susun URL foto
               if ($photo !== '' && $photo !== 'pages/pegawai/photo/') {
-                  $photoSrc = '/'.basename(dirname(dirname(__DIR__))).'/webapps/penggajian/'.$photo;
+                  $photoSrc = $baseFoto . ltrim($photo, '/');
               }
             ?>
+
               <div class="doctor-card">
                 <?php if ($photoSrc): ?>
-                  <img class="doctor-photo" src="<?= htmlspecialchars($photoSrc) ?>" alt="Foto <?= htmlspecialchars($doc['nm_dokter']) ?>">
+                  <img class="doctor-photo"
+                       src="<?= htmlspecialchars($photoSrc, ENT_QUOTES, 'UTF-8') ?>"
+                       alt="Foto <?= htmlspecialchars($doc['nm_dokter'], ENT_QUOTES, 'UTF-8') ?>">
                 <?php else: ?>
                   <div class="doctor-photo no-photo">Tidak ada foto</div>
                 <?php endif; ?>
-                <h3 class="doctor-name"><?= htmlspecialchars($doc['nm_dokter']) ?></h3>
+
+                <h3 class="doctor-name">
+                  <?= htmlspecialchars($doc['nm_dokter'], ENT_QUOTES, 'UTF-8') ?>
+                </h3>
+
                 <div class="doctor-action">
-                  <a class="link-button" href="dokter_praktek.php?kd=<?= urlencode($kd) ?>">Buka dashboard</a>
+                  <a class="link-button"
+                     href="dokter_praktek.php?kd=<?= urlencode($kd) ?>">
+                    Buka dashboard
+                  </a>
                 </div>
               </div>
+
             <?php endforeach; ?>
           </div>
         <?php endif; ?>

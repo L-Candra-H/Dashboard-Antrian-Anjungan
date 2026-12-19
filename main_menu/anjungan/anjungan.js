@@ -119,34 +119,163 @@ async function loadPoli() {
 // Step 3: Load jadwal dokter berdasarkan poli
 async function loadJadwalPoli(kd_poli) {
     try {
-        const res = await fetch(`api_jadwal.php?kd_poli=${encodeURIComponent(kd_poli)}`);
+        const res = await fetch(
+            `api_jadwal.php?kd_poli=${encodeURIComponent(kd_poli)}`
+        );
+
+        if (!res.ok) {
+            throw new Error("HTTP error " + res.status);
+        }
+
         const jadwal = await res.json();
+
+        // URL dasar lokasi foto dokter
+        const baseFoto = '/webapps/penggajian/';
+
+        // Fungsi untuk menyesuaikan lokasi foto
+        function getFotoDokter(photo) {
+            if (!photo) return '';
+
+            let foto = String(photo).trim();
+
+            if (
+                foto === '' ||
+                foto === 'pages/pegawai/photo/'
+            ) {
+                return '';
+            }
+
+            // Jika API mengembalikan URL lengkap pada server yang sama
+            if (/^https?:\/\//i.test(foto)) {
+                try {
+                    const url = new URL(foto);
+
+                    if (url.origin !== window.location.origin) {
+                        return '';
+                    }
+
+                    foto = url.pathname;
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            // Hilangkan slash awal
+            foto = foto.replace(/^\/+/, '');
+
+            // Perbaiki path lama yang mengandung htdocs
+            foto = foto.replace(/^htdocs\//, '');
+
+            // Jika sudah menggunakan path lengkap webapps
+            if (foto.startsWith('webapps/penggajian/')) {
+                return '/' + foto;
+            }
+
+            // Jika database menyimpan path relatif
+            if (foto.startsWith('pages/pegawai/photo/')) {
+                return baseFoto + foto;
+            }
+
+            // Jika database hanya menyimpan nama file
+            if (!foto.includes('/')) {
+                return baseFoto + 'pages/pegawai/photo/' + foto;
+            }
+
+            return baseFoto + foto;
+        }
+
+        // Amankan teks yang ditampilkan dalam HTML
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, function(c) {
+                return {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#39;'
+                }[c];
+            });
+        }
 
         let html = `
             <h3>Jadwal Dokter Poli</h3>
-            <button class="btn-back" onclick="loadPoli()">← Kembali ke Daftar Poli</button>
-            <div class='grid'>
+
+            <button class="btn-back"
+                    onclick="loadPoli()">
+                ← Kembali ke Daftar Poli
+            </button>
+
+            <div class="grid">
         `;
 
         jadwal.forEach(j => {
-            sessionStorage.setItem("nm_dokter_" + j.kd_dokter, j.nm_dokter);
-            sessionStorage.setItem("nm_poli_" + j.kd_poli, j.nm_poli);
+
+            sessionStorage.setItem(
+                "nm_dokter_" + j.kd_dokter,
+                j.nm_dokter
+            );
+
+            sessionStorage.setItem(
+                "nm_poli_" + j.kd_poli,
+                j.nm_poli
+            );
+
+            // Ambil URL foto yang sudah disesuaikan
+            const fotoDokter = getFotoDokter(j.photo);
 
             html += `
-                <div class="card" onclick="loadPenjab('${j.kd_dokter}', '${j.kd_poli}')">
-                    ${j.photo ? `<img src="${j.photo}" alt="Foto Dokter">` : ""}
+                <div class="card"
+                     data-kd-dokter="${escapeHtml(j.kd_dokter)}"
+                     data-kd-poli="${escapeHtml(j.kd_poli)}">
+
+                    ${
+                        fotoDokter
+                        ? `<img src="${escapeHtml(fotoDokter)}"
+                                alt="Foto Dokter"
+                                onerror="this.style.display='none'">`
+                        : ''
+                    }
+
                     <div class="info">
-                        <h4>${j.nm_dokter}</h4>
-                        <p>Poli: ${j.nm_poli}</p>
-                        <p>Jam: ${j.mulai} - ${j.selesai}</p>
-                        <p>Sisa Kuota: <span class="kuota-merah">${j.sisa_kuota}</span></p>
+                        <h4>${escapeHtml(j.nm_dokter)}</h4>
+
+                        <p>
+                            Poli: ${escapeHtml(j.nm_poli)}
+                        </p>
+
+                        <p>
+                            Jam: ${escapeHtml(j.mulai)}
+                            -
+                            ${escapeHtml(j.selesai)}
+                        </p>
+
+                        <p>
+                            Sisa Kuota:
+                            <span class="kuota-merah">
+                                ${escapeHtml(j.sisa_kuota)}
+                            </span>
+                        </p>
                     </div>
+
                 </div>
             `;
         });
+
         html += "</div>";
 
-        document.getElementById('jadwalPoli').innerHTML = html;
+        const container = document.getElementById('jadwalPoli');
+        container.innerHTML = html;
+
+        // Klik kartu dokter untuk memilih jenis bayar
+        container.querySelectorAll('.card[data-kd-dokter]').forEach(card => {
+            card.addEventListener('click', function() {
+                loadPenjab(
+                    this.dataset.kdDokter,
+                    this.dataset.kdPoli
+                );
+            });
+        });
+
     } catch (e) {
         alert("Error load jadwal poli: " + e.message);
     }

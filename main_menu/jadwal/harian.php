@@ -100,32 +100,44 @@ if (isset($_GET['format']) && $_GET['format'] === 'json') {
 
     <!-- Grid: scrollable hanya jika card >= 6 -->
     <div class="grid <?= ($count >= 6 ? 'scrollable' : '') ?>">
-      <?php foreach($dokterData as $dokter): ?>
-        <?php
-        $photo = $dokter['photo'];
-        $baseFolder = basename(dirname(dirname(__DIR__)));
-        $foto = !empty($photo) ? "/{$baseFolder}/webapps/penggajian/{$photo}" : '';
-        ?>
-        <div class="card jadwal-card">
-          <div class="card-body">
-            <div class="foto-dokter">
-              <?php if (!empty($foto)): ?>
-                <img src="<?= $foto ?>" alt="Foto <?= $dokter['nm_dokter'] ?>">
-              <?php endif; ?>
-            </div>
-            <div class="info-dokter">
-              <h3><?= $dokter['nm_dokter'] ?></h3>
-              <ul class="jadwal-list">
-                <?php foreach($dokter['jadwal'] as $j): ?>
-                  <li class="jadwal-time">
-                    <span class="value"><?= $j['poli'] ?> : <?= $j['mulai'] ?> - <?= $j['selesai'] ?></span>
-                  </li>
-                <?php endforeach; ?>
-              </ul>
+      <?php foreach ($dokterData as $dokter): ?>
+  <?php
+    $photo = $dokter['photo'];
+
+    // URL dasar lokasi foto
+    $baseFoto = "/webapps/penggajian/";
+
+    // Susun URL foto
+    $foto = !empty($photo) ? $baseFoto . ltrim($photo, '/') : '';
+  ?>
+
+  <div class="card jadwal-card">
+    <div class="card-body">
+      <div class="foto-dokter">
+        <?php if (!empty($foto)): ?>
+                  <img src="<?= htmlspecialchars($foto, ENT_QUOTES, 'UTF-8') ?>"
+                       alt="Foto <?= htmlspecialchars($dokter['nm_dokter'], ENT_QUOTES, 'UTF-8') ?>">
+                <?php endif; ?>
+              </div>
+
+              <div class="info-dokter">
+                <h3><?= htmlspecialchars($dokter['nm_dokter'], ENT_QUOTES, 'UTF-8') ?></h3>
+
+                <ul class="jadwal-list">
+                  <?php foreach ($dokter['jadwal'] as $j): ?>
+                    <li class="jadwal-time">
+                      <span class="value">
+                        <?= htmlspecialchars($j['poli'], ENT_QUOTES, 'UTF-8') ?> :
+                        <?= htmlspecialchars($j['mulai'], ENT_QUOTES, 'UTF-8') ?> -
+                        <?= htmlspecialchars($j['selesai'], ENT_QUOTES, 'UTF-8') ?>
+                      </span>
+                    </li>
+                  <?php endforeach; ?>
+                </ul>
+              </div>
             </div>
           </div>
-        </div>
-      <?php endforeach; ?>
+        <?php endforeach; ?>
     </div>
 
     <!-- Banner ucapan default -->

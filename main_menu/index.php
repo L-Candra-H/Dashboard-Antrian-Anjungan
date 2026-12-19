@@ -141,13 +141,11 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
           <?php
           $baseFolder = basename(dirname(__DIR__)); // ambil nama folder induk
           ?>
-
           <a href="https://<?= $_SERVER['HTTP_HOST'] ?>/webapps/?nocache=<?= time() ?>"
             target="_blank" rel="noopener noreferrer">
             <img src="assets/img/webapps.png" alt="Webapps">
             <span>KONFIRMASI & PERSETUJUAN</span>
           </a>
-
           <?php
           $baseFolder = basename(dirname(__DIR__)); // ambil nama folder induk
           ?>

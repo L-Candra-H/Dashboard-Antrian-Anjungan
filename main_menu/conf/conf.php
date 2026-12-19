@@ -2,8 +2,8 @@
 
 $db_hostname    = "localhost";
 $db_username    = "root";
-$db_password    = "xxxx";
-$db_name        = "xxxx";
+$db_password    = "xxx";
+$db_name        = "xxx";
 define('USERHYBRIDWEB', 'yanghack');
 define('PASHYBRIDWEB', 'sialselamanya');
 

@@ -30,3 +30,11 @@ http://ip server/main_menu/
 
 * Cara Pakai Antrian Farmasi agar antrian bisa muncul wajib dilakukan dari menu Obat - Input Resep Dokter
 * Panggil Ulang Poli bisa di fungsikan jika telah dilakukan panggilan masuk poli oleh dokter dan belum memanggil pasien berikutnya (ini ditujukan jika panggilan pertama tidak terdengar)
+
+
+UNTUK MEMBUAT CETAK OTOMATIS TANPA MEMUNCULKAN MENU PRINTERNYA (KIOSK)
+buat shortcut di desktop windows : 
+pada Type the location of the item.....langsung kopikan ini (sebelumnya sesuaikan dulu IP SERVERNYA)
+
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing "http://IP SERVER/main_menu/anjungan/anjungan.php"
+

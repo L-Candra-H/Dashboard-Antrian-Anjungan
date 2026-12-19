@@ -67,7 +67,16 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
 
         <div class="form-input">
           <label for="tgl_lahir">Tanggal Lahir (dd/mm/yyyy):</label>
-          <input type="text" id="tgl_lahir" placeholder="dd/mm/yyyy" onkeyup="autoCariPasien(event)">
+          <input
+            type="text"
+            id="tgl_lahir"
+            placeholder="dd/mm/yyyy"
+            inputmode="numeric"
+            maxlength="10"
+            autocomplete="off"
+            oninput="formatTanggalLahir(this)"
+            onkeyup="autoCariPasien(event)"
+          >
         </div>
       </div>
 
@@ -102,7 +111,7 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
         </table>
         <div style="text-align:center; margin-top:20px;">
           <button onclick="editForm()">⬅ Kembali</button>
-          <button onclick="cetakDraft()">💾 Simpan & Cetak</button>
+          <button type="button" onclick="simpanRegistrasi()">💾 Simpan & Cetak</button>
         </div>
       </div>
     </section>
@@ -125,7 +134,33 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
   <script src="../assets/clock.js"></script>
   <script src="anjungan.js"></script>
   <script>
-    // fungsi auto cari pasien
+    // Format tanggal lahir otomatis DD/MM/YYYY
+    function formatTanggalLahir(input) {
+
+      // Hanya izinkan angka
+      let angka = input.value.replace(/\D/g, '');
+
+      // Maksimal 8 digit
+      angka = angka.substring(0, 8);
+
+      // Tambahkan pemisah tanggal otomatis
+      if (angka.length > 4) {
+        input.value =
+          angka.substring(0, 2) + '/' +
+          angka.substring(2, 4) + '/' +
+          angka.substring(4, 8);
+
+      } else if (angka.length > 2) {
+        input.value =
+          angka.substring(0, 2) + '/' +
+          angka.substring(2, 4);
+
+      } else {
+        input.value = angka;
+      }
+    }
+
+    // Fungsi auto cari pasien
     function autoCariPasien(event) {
       if (event.key === "Enter") {
         cariPasien();

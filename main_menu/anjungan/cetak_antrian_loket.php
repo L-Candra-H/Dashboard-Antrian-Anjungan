@@ -33,7 +33,7 @@ $conn->query($sql);
   <title>Antrean Loket - <?= htmlspecialchars($nomor3digit) ?></title>
   <link rel="stylesheet" href="anjungan.css">
 </head>
-<body class="cetak-body" onload="cetakDanKembali()">
+<body class="cetak-body">
   <div class="cetak-header">
     <h1><?= htmlspecialchars($setting['nama_instansi']) ?></h1>
     <p><?= htmlspecialchars($setting['alamat_instansi']) ?><br><?= htmlspecialchars($setting['kabupaten']) ?></p>
@@ -64,12 +64,28 @@ $conn->query($sql);
   </div>
 
   <script>
-    function cetakDanKembali() {
-      window.print();
-      setTimeout(function() {
-        window.location.href = 'anjungan.php';
-      }, 1500);
-    }
+  (function () {
+      let sudahKembali = false;
+      // Kembali ke halaman utama anjungan
+      function kembaliKeAnjungan() {
+          if (sudahKembali) return;
+          sudahKembali = true;
+          // Bersihkan sesi penggunaan sebelumnya
+          sessionStorage.clear();
+          // Kembali ke halaman utama
+          window.location.replace('anjungan.php');
+      }
+      // Jalankan setelah tahapan cetak browser selesai
+      window.addEventListener('afterprint', function () {
+          kembaliKeAnjungan();
+      });
+      // Cetak otomatis saat halaman selesai dimuat
+      window.addEventListener('load', function () {
+          setTimeout(function () {
+              window.print();
+          }, 500);
+      });
+  })();
   </script>
 </body>
 </html>
