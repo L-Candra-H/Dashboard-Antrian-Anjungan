@@ -151,7 +151,7 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
           ?>
           <a href="../kyc-library-php?nocache=<?= time() ?>" target="_blank" rel="noopener noreferrer">
             <img src="assets/img/kyc.png" alt="KYC">
-            <span>KYC</span>
+            <span>KYC SATU SEHAT</span>
           </a>
 
         </div>

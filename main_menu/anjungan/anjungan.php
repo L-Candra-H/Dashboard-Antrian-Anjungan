@@ -54,7 +54,7 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
         <!-- Tambahan menu cetak antrian loket untuk pasien baru -->
         <p class="ambil-antrian">
           👉 Untuk <strong>pasien baru</strong> yang belum memiliki No. RM, silakan :  
-          <button onclick="ambilAntrianLoket()" class="btn-ambil">AMBIL ANTRIAN LOKET</button>
+          <button type="button" onclick="ambilAntrianLoket()" class="btn-ambil">AMBIL ANTRIAN LOKET</button>
         </p>
       </div>
 
@@ -62,7 +62,14 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
       <div class="form-fields">
         <div class="form-input">
           <label for="identitas">No. KTP / No. RM:</label>
-          <input type="text" id="identitas" placeholder="Masukkan No. KTP atau RM" onkeyup="autoCariPasien(event)">
+          <input
+            type="text"
+            id="identitas"
+            placeholder="Scan QR atau ketik No. KTP/RM"
+            autocomplete="off"
+            autofocus
+            onkeydown="handleScannerInput(event)"
+          >
         </div>
 
         <div class="form-input">
@@ -110,7 +117,7 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
           <tr><td class="label">Jam Daftar</td><td class="colon">:</td><td id="jamDaftar"></td></tr>
         </table>
         <div style="text-align:center; margin-top:20px;">
-          <button onclick="editForm()">⬅ Kembali</button>
+          <button type="button" onclick="editForm()">⬅ Kembali</button>
           <button type="button" onclick="simpanRegistrasi()">💾 Simpan & Cetak</button>
         </div>
       </div>
@@ -123,7 +130,7 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
         <div id="nomorLoket" class="nomor-box"></div>
         <div class="action-buttons">
           <a id="btnCetakLoket" href="#" class="btn-ambil">CETAK >>></a>
-          <button class="btn-back" onclick="kembaliKeForm()">⬅ Kembali ke Menu Awal</button>
+          <button type="button" class="btn-back" onclick="kembaliKeForm()">⬅ Kembali ke Menu Awal</button>
         </div>
       </div>
     </section>
@@ -134,35 +141,46 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
   <script src="../assets/clock.js"></script>
   <script src="anjungan.js"></script>
   <script>
+    let lastScanSubmit = 0;
+
+    // Fokuskan ke field identitas saat halaman siap (untuk scanner HID)
+    window.addEventListener('DOMContentLoaded', () => {
+      const identitas = document.getElementById('identitas');
+      if (identitas) identitas.focus();
+    });
+
     // Format tanggal lahir otomatis DD/MM/YYYY
     function formatTanggalLahir(input) {
+      let angka = input.value.replace(/\D/g, '').substring(0, 8);
 
-      // Hanya izinkan angka
-      let angka = input.value.replace(/\D/g, '');
-
-      // Maksimal 8 digit
-      angka = angka.substring(0, 8);
-
-      // Tambahkan pemisah tanggal otomatis
       if (angka.length > 4) {
-        input.value =
-          angka.substring(0, 2) + '/' +
-          angka.substring(2, 4) + '/' +
-          angka.substring(4, 8);
-
+        input.value = angka.substring(0, 2) + '/' + angka.substring(2, 4) + '/' + angka.substring(4, 8);
       } else if (angka.length > 2) {
-        input.value =
-          angka.substring(0, 2) + '/' +
-          angka.substring(2, 4);
-
+        input.value = angka.substring(0, 2) + '/' + angka.substring(2, 4);
       } else {
         input.value = angka;
       }
     }
 
-    // Fungsi auto cari pasien
+    // Handler khusus scanner HID di #identitas
+    function handleScannerInput(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        const now = Date.now();
+        if (now - lastScanSubmit < 400) return; // cegah double-trigger
+        lastScanSubmit = now;
+
+        const input = event.target;
+        input.value = input.value.trim();
+        if (input.value !== '') {
+          cariPasien();
+        }
+      }
+    }
+
+    // Fungsi auto cari pasien (tetap dipertahankan untuk tgl_lahir)
     function autoCariPasien(event) {
-      if (event.key === "Enter") {
+      if (event.key === 'Enter') {
         cariPasien();
       }
     }
