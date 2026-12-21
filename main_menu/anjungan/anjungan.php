@@ -173,7 +173,7 @@ $setting = fetch_assoc("SELECT nama_instansi, alamat_instansi, kabupaten, kontak
         const input = event.target;
         input.value = input.value.trim();
         if (input.value !== '') {
-          cariPasien();
+          cariPasien({ fromScan: true });
         }
       }
     }

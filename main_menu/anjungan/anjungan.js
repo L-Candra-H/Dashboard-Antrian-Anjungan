@@ -6,23 +6,30 @@ function normalizeIdentitas(raw) {
 }
 
 // Step 1: Cari pasien
-async function cariPasien() {
+async function cariPasien(options = {}) {
+    const fromScan = Boolean(options.fromScan);
     const identitasEl = document.getElementById('identitas');
+    const tglLahirEl = document.getElementById('tgl_lahir');
+
+    if (!identitasEl || !tglLahirEl) return;
+
     const identitas = normalizeIdentitas(identitasEl.value);
     identitasEl.value = identitas;
-    const tglLahirInput = document.getElementById('tgl_lahir').value.trim();
+    const tglLahirInput = tglLahirEl.value.trim();
 
     if (!identitas) {
         return alert("Isi No. KTP atau RM");
     }
-    if (!tglLahirInput) {
-        return alert("Isi Tanggal Lahir (dd/mm/yyyy)");
-    }
+    if (!fromScan) {
+        if (!tglLahirInput) {
+            return alert("Isi Tanggal Lahir (dd/mm/yyyy)");
+        }
 
-    // Validasi format dd/mm/yyyy
-    const regex = /^([0-2][0-9]|3[0-1])\/(0[1-9]|1[0-2])\/\d{4}$/;
-    if (!regex.test(tglLahirInput)) {
-        return alert("Format tanggal lahir harus dd/mm/yyyy");
+        // Validasi format dd/mm/yyyy
+        const regex = /^([0-2][0-9]|3[0-1])\/(0[1-9]|1[0-2])\/\d{4}$/;
+        if (!regex.test(tglLahirInput)) {
+            return alert("Format tanggal lahir harus dd/mm/yyyy");
+        }
     }
 
     // Fungsi bantu untuk format tanggal dari yyyy-mm-dd -> dd-mm-yyyy
@@ -33,10 +40,16 @@ async function cariPasien() {
     }
 
     try {
-        // Kirim langsung ke API, biarkan server yang konversi
-        const res = await fetch(
-            `api_pasien.php?identitas=${encodeURIComponent(identitas)}&tgl_lahir=${encodeURIComponent(tglLahirInput)}`
-        );
+        // Kirim ke API; sertakan via_scan=1 bila dipicu dari scan kartu
+        const params = new URLSearchParams({
+            identitas,
+            tgl_lahir: tglLahirInput
+        });
+        if (fromScan) {
+            params.set('via_scan', '1');
+        }
+
+        const res = await fetch(`api_pasien.php?${params.toString()}`);
         if (!res.ok) throw new Error("HTTP error " + res.status);
 
         let data;
@@ -47,7 +60,7 @@ async function cariPasien() {
         }
 
         if (!data || data.error) {
-            alert(data.error || "Pasien tidak ditemukan atau tanggal lahir salah");
+            alert(data?.error || "Pasien tidak ditemukan atau tanggal lahir salah");
             return;
         }
 
@@ -98,6 +111,7 @@ async function cariPasien() {
 async function loadPoli() {
     try {
         const res = await fetch("api_jadwal.php");
+        if (!res.ok) throw new Error("HTTP error " + res.status);
         const jadwal = await res.json();
 
         const poliMap = new Map();
@@ -124,6 +138,10 @@ async function loadPoli() {
         alert("Error load poli: " + e.message);
     }
 }
+
+
+
+
 
 // Step 3: Load jadwal dokter berdasarkan poli
 async function loadJadwalPoli(kd_poli) {
@@ -294,6 +312,7 @@ async function loadJadwalPoli(kd_poli) {
 async function loadPenjab(kd_dokter, kd_poli) {
     try {
         const res = await fetch("api_penjab.php");
+        if (!res.ok) throw new Error("HTTP error " + res.status);
         const penjabList = await res.json();
 
         let html = `
@@ -374,33 +393,39 @@ function editForm() {
 }
 
 async function simpanRegistrasi() {
-    const kd_dokter = sessionStorage.getItem("draft_kd_dokter");
-    const kd_poli = sessionStorage.getItem("draft_kd_poli");
-    const no_rkm = sessionStorage.getItem("no_rkm_medis");
-    const kd_pj = sessionStorage.getItem("draft_kd_pj");
+    try {
+        const kd_dokter = sessionStorage.getItem("draft_kd_dokter");
+        const kd_poli = sessionStorage.getItem("draft_kd_poli");
+        const no_rkm = sessionStorage.getItem("no_rkm_medis");
+        const kd_pj = sessionStorage.getItem("draft_kd_pj");
 
-    const params = new URLSearchParams({
-        kd_dokter,
-        kd_poli,
-        no_rkm_medis: no_rkm,
-        kd_pj
-    });
-    const res = await fetch(`api_registrasi.php?${params.toString()}`);
-    const reg = await res.json();
+        const params = new URLSearchParams({
+            kd_dokter,
+            kd_poli,
+            no_rkm_medis: no_rkm,
+            kd_pj
+        });
+        const res = await fetch(`api_registrasi.php?${params.toString()}`);
+        if (!res.ok) throw new Error("HTTP error " + res.status);
+        const reg = await res.json();
 
-    if (reg.error) {
-        alert("Registrasi gagal: " + reg.error);
-        return;
+        if (reg.error) {
+            alert("Registrasi gagal: " + reg.error);
+            return;
+        }
+
+        // Arahkan ke cetak_bukti.php
+        window.location.href = `cetak_bukti.php?no_rawat=${encodeURIComponent(reg.no_rawat)}`;
+    } catch (e) {
+        alert("Error simpan registrasi: " + e.message);
     }
-
-    // Arahkan ke cetak_bukti.php
-    window.location.href = `cetak_bukti.php?no_rawat=${encodeURIComponent(reg.no_rawat)}`;
 }
 
 // Step khusus: Ambil Antrian Loket
 async function ambilAntrianLoket() {
     try {
         const res = await fetch("../antrian/get_last_loket.php");
+        if (!res.ok) throw new Error("HTTP error " + res.status);
         const data = await res.json();
 
         if (data.status !== "ok") {
